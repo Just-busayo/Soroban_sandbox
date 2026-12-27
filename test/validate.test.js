@@ -35,6 +35,14 @@ test("validateConfig rejects unknown top-level fields", () => {
   assert.equal(result.valid, false);
 });
 
+test("validateConfig accepts optional top-level description string and rejects non-string", () => {
+  const ok = validateConfig({ description: "Local dev accounts", accounts: [{ name: "alice" }] });
+  assert.deepEqual(ok, { valid: true, errors: [] });
+
+  const bad = validateConfig({ description: 123, accounts: [{ name: "alice" }] });
+  assert.equal(bad.valid, false);
+});
+
 test("validateScenario accepts a well-formed scenario", () => {
   const result = validateScenario({
     steps: [
@@ -70,6 +78,20 @@ test("validateScenario rejects an arg value that's neither a scalar nor an {acco
     steps: [{ contract: "token", as: "alice", method: "f", args: [{ name: "x", value: { nested: true } }] }],
   });
   assert.equal(result.valid, false);
+});
+
+test("validateScenario accepts optional top-level description string and rejects non-string", () => {
+  const ok = validateScenario({
+    description: "Token transfer smoke test",
+    steps: [{ contract: "token", as: "alice", method: "balance" }],
+  });
+  assert.deepEqual(ok, { valid: true, errors: [] });
+
+  const bad = validateScenario({
+    description: true,
+    steps: [{ contract: "token", as: "alice", method: "balance" }],
+  });
+  assert.equal(bad.valid, false);
 });
 
 test("the repo's example config and scenario files are both schema-valid", () => {

@@ -4,6 +4,7 @@ export const CONFIG_SCHEMA = {
   required: ["accounts"],
   additionalProperties: false,
   properties: {
+    description: { type: "string" },
     accounts: {
       type: "array",
       minItems: 1,
@@ -34,6 +35,7 @@ export const SCENARIO_SCHEMA = {
   required: ["steps"],
   additionalProperties: false,
   properties: {
+    description: { type: "string" },
     steps: {
       type: "array",
       minItems: 1,
