@@ -8,19 +8,22 @@ import { spawn } from "child_process";
 // results) to the dashboard's /api/run response too.
 const SECRET_KEY_PATTERN = /^S[A-Z2-7]{55}$/;
 const SECRET_BEARING_FLAGS = new Set(["--source", "--source-account", "--secret-key"]);
+const QUERY_SECRET_PATTERN = /([?&](?:api[_-]?key|access_token|token)=)([^&\s"'#)\]>]+)/gi;
 
-/** Replaces Stellar secret keys (and the value of known secret-bearing flags) with a placeholder. */
+/** Replaces Stellar secret keys, query-string tokens, and values of known secret-bearing flags with a placeholder. */
 export function redactArgs(args) {
   return args.map((arg, i) => {
     if (SECRET_KEY_PATTERN.test(arg)) return "[REDACTED]";
     if (i > 0 && SECRET_BEARING_FLAGS.has(args[i - 1])) return "[REDACTED]";
-    return arg;
+    return typeof arg === "string" ? redactText(arg) : arg;
   });
 }
 
-/** Replaces any bare Stellar secret key appearing anywhere in free-form text (e.g. CLI stderr) with a placeholder. */
+/** Replaces bare Stellar secret keys and URL query-string tokens appearing in free-form text (e.g. CLI stderr). */
 export function redactText(text) {
-  return text.replace(/\bS[A-Z2-7]{55}\b/g, "[REDACTED]");
+  return text
+    .replace(/\bS[A-Z2-7]{55}\b/g, "[REDACTED]")
+    .replace(QUERY_SECRET_PATTERN, "$1[REDACTED]");
 }
 
 // Active child processes currently in flight, so a SIGINT/SIGTERM handler can kill
