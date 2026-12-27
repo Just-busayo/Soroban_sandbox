@@ -93,4 +93,57 @@ mod test {
         client.init(&alice, &100);
         client.transfer(&alice, &bob, &101);
     }
+
+    #[test]
+    #[should_panic(expected = "token is already initialized")]
+    fn init_rejects_duplicate_initialization() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let contract_id = env.register_contract(None, super::SandboxToken);
+        let client = SandboxTokenClient::new(&env, &contract_id);
+        let alice = Address::generate(&env);
+
+        client.init(&alice, &100);
+        client.init(&alice, &100);
+    }
+
+    #[test]
+    #[should_panic(expected = "initial amount cannot be negative")]
+    fn init_rejects_negative_amount() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let contract_id = env.register_contract(None, super::SandboxToken);
+        let client = SandboxTokenClient::new(&env, &contract_id);
+        let alice = Address::generate(&env);
+
+        client.init(&alice, &-1);
+    }
+
+    #[test]
+    #[should_panic(expected = "transfer amount must be positive")]
+    fn transfer_rejects_zero_amount() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let contract_id = env.register_contract(None, super::SandboxToken);
+        let client = SandboxTokenClient::new(&env, &contract_id);
+        let alice = Address::generate(&env);
+        let bob = Address::generate(&env);
+
+        client.init(&alice, &100);
+        client.transfer(&alice, &bob, &0);
+    }
+
+    #[test]
+    #[should_panic(expected = "transfer amount must be positive")]
+    fn transfer_rejects_negative_amount() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let contract_id = env.register_contract(None, super::SandboxToken);
+        let client = SandboxTokenClient::new(&env, &contract_id);
+        let alice = Address::generate(&env);
+        let bob = Address::generate(&env);
+
+        client.init(&alice, &100);
+        client.transfer(&alice, &bob, &-1);
+    }
 }
